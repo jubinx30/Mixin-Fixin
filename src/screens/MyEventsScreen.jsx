@@ -15,7 +15,7 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
-export default function MyEventsScreen({ events, onInquire }) {
+export default function MyEventsScreen({ events, onBack, onInquire }) {
   // Default to April 2025 to match the Garden Gala & design reference
   const [year, setYear] = useState(2025);
   const [month, setMonth] = useState(3); // 0-indexed: 3 = April
@@ -81,7 +81,20 @@ export default function MyEventsScreen({ events, onInquire }) {
           marginBottom: 14,
         }}
       >
-        <div style={{ width: 32 }} />
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Back"
+          style={{
+            background: 'none',
+            border: 'none',
+            padding: 6,
+            cursor: 'pointer',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <ChevronLeft size={22} />
+        </button>
         <h1 className="serif-title" style={{ fontSize: 22, margin: 0 }}>
           My Events
         </h1>

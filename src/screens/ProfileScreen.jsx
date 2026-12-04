@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   Calendar,
+  Camera,
   Heart,
   Utensils,
   Bell,
   HelpCircle,
   Info,
   LogOut,
+  ChevronLeft,
   ChevronRight,
   Pencil,
   Phone,
@@ -24,6 +26,7 @@ const DIETARY_OPTIONS = ['Vegetarian', 'Vegan', 'Gluten-Free', 'No Preference'];
 
 export default function ProfileScreen({
   user,
+  onBack,
   onUpdateUser,
   onNavigate,
   onApplyReferralInquiry,
@@ -33,6 +36,8 @@ export default function ProfileScreen({
   const [modal, setModal] = useState(null); // 'dietary' | 'referral' | 'support' | 'about' | 'edit'
   const [editName, setEditName] = useState(user.name);
   const [editEmail, setEditEmail] = useState(user.email);
+  const [editAvatar, setEditAvatar] = useState(user.avatar || '/images/default-avatar.jpg');
+  const fileInputRef = useRef(null);
 
   const referralCode = `${(user.name.split(' ')[0] || 'FRIEND').toUpperCase()}20`;
 
@@ -43,14 +48,80 @@ export default function ProfileScreen({
     onCopyReferral?.(`Copied referral code ${referralCode}`);
   };
 
+  const openEditModal = () => {
+    setEditName(user.name);
+    setEditEmail(user.email);
+    setEditAvatar(user.avatar || '/images/default-avatar.jpg');
+    setModal('edit');
+  };
+
+  const handleAvatarFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 320;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        setEditAvatar(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
   const saveProfile = (e) => {
     e.preventDefault();
-    onUpdateUser({ name: editName.trim() || user.name, email: editEmail.trim() || user.email });
+    onUpdateUser({
+      name: editName.trim() || user.name,
+      email: editEmail.trim() || user.email,
+      avatar: editAvatar || '/images/default-avatar.jpg',
+    });
     setModal(null);
   };
 
   return (
-    <div style={{ padding: '18px 18px 28px', position: 'relative' }}>
+    <div style={{ padding: '12px 18px 28px', position: 'relative' }}>
+      {/* Header */}
+      <header
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: 8,
+        }}
+      >
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Back"
+          style={{
+            background: 'none',
+            border: 'none',
+            padding: 6,
+            cursor: 'pointer',
+            color: 'var(--text-primary)',
+            position: 'relative',
+            zIndex: 2,
+          }}
+        >
+          <ChevronLeft size={22} />
+        </button>
+        <h1 className="serif-title" style={{ fontSize: 22, margin: 0 }}>
+          Profile
+        </h1>
+        <div style={{ width: 34 }} />
+      </header>
+
       {/* Top Botanical Profile Header */}
       <div
         style={{
@@ -67,6 +138,13 @@ export default function ProfileScreen({
 
         <div style={{ position: 'relative', marginBottom: 12 }}>
           <div
+            onClick={openEditModal}
+            role="button"
+            tabIndex={0}
+            aria-label="Change profile picture"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') openEditModal();
+            }}
             style={{
               width: 88,
               height: 88,
@@ -77,26 +155,32 @@ export default function ProfileScreen({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              overflow: 'hidden',
+              cursor: 'pointer',
               fontSize: 30,
               fontFamily: 'var(--font-serif)',
               fontWeight: 700,
               color: '#4A5735',
             }}
           >
-            {user.name
-              .split(' ')
-              .map((n) => n[0])
-              .slice(0, 2)
-              .join('')}
+            {user.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.name}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            ) : (
+              user.name
+                .split(' ')
+                .map((n) => n[0])
+                .slice(0, 2)
+                .join('')
+            )}
           </div>
           <button
             type="button"
             aria-label="Edit profile"
-            onClick={() => {
-              setEditName(user.name);
-              setEditEmail(user.email);
-              setModal('edit');
-            }}
+            onClick={openEditModal}
             style={{
               position: 'absolute',
               right: 0,
@@ -401,6 +485,68 @@ export default function ProfileScreen({
               </button>
             </div>
             <form onSubmit={saveProfile}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 14,
+                  marginBottom: 16,
+                }}
+              >
+                <div
+                  style={{
+                    width: 64,
+                    height: 64,
+                    borderRadius: '50%',
+                    overflow: 'hidden',
+                    border: '2px solid #FFFFFF',
+                    boxShadow: 'var(--shadow-soft)',
+                    background: 'linear-gradient(135deg, #EADFD4 0%, #D9E0CE 100%)',
+                    flexShrink: 0,
+                  }}
+                >
+                  <img
+                    src={editAvatar}
+                    alt={editName || user.name}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarFileChange}
+                    style={{ display: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    className="btn-outline-pill"
+                    onClick={() => fileInputRef.current?.click()}
+                    style={{ padding: '8px 14px', fontSize: 12.5 }}
+                  >
+                    <Camera size={14} color="#5C6B43" />
+                    <span>Change Photo</span>
+                  </button>
+                  {editAvatar !== '/images/default-avatar.jpg' && (
+                    <button
+                      type="button"
+                      onClick={() => setEditAvatar('/images/default-avatar.jpg')}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: '8px 6px',
+                        fontSize: 12,
+                        color: 'var(--text-secondary)',
+                        cursor: 'pointer',
+                        fontFamily: 'var(--font-sans)',
+                      }}
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
               <input
                 type="text"
                 value={editName}

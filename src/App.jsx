@@ -27,6 +27,7 @@ const DEFAULT_STATE = {
   user: {
     name: 'Sarah Mitchell',
     email: 'sarah.mitchell@email.com',
+    avatar: '/images/default-avatar.jpg',
     dietary: 'Vegetarian',
     notifications: true,
   },
@@ -51,7 +52,11 @@ function loadInitialState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw);
-    return { ...DEFAULT_STATE, ...parsed };
+    return {
+      ...DEFAULT_STATE,
+      ...parsed,
+      user: { ...DEFAULT_STATE.user, ...(parsed.user || {}) },
+    };
   } catch {
     return DEFAULT_STATE;
   }
@@ -283,6 +288,7 @@ export default function App() {
           {screen === 'events' && (
             <MyEventsScreen
               events={appState.events}
+              onBack={() => setScreen('home')}
               onInquire={() => handleStartInquiry()}
             />
           )}
@@ -290,6 +296,7 @@ export default function App() {
           {screen === 'profile' && (
             <ProfileScreen
               user={appState.user}
+              onBack={() => setScreen('home')}
               onUpdateUser={(patch) =>
                 setAppState((prev) => ({
                   ...prev,
