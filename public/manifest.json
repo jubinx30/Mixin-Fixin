@@ -1,0 +1,16 @@
+{
+  "name": "Catwinkle Holley — Beverage Experiences",
+  "short_name": "Catwinkle Holley",
+  "description": "Elevate your event with unforgettable botanical mocktail & mobile bartending experiences by Catwinkle Holley & Mixin & Fixin.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F3",
+  "theme_color": "#5C6B43",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
