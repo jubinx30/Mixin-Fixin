@@ -14,6 +14,8 @@ import {
   MapPin,
   Globe,
   X,
+  Gift,
+  Copy,
 } from 'lucide-react';
 import { BotanicalSprig } from '../components/BotanicalAccents';
 import { BUSINESS_INFO } from '../data/appData';
@@ -24,11 +26,22 @@ export default function ProfileScreen({
   user,
   onUpdateUser,
   onNavigate,
-  onLogoutNotice,
+  onApplyReferralInquiry,
+  onCopyReferral,
+  onLogout,
 }) {
-  const [modal, setModal] = useState(null); // 'dietary' | 'support' | 'about' | 'edit'
+  const [modal, setModal] = useState(null); // 'dietary' | 'referral' | 'support' | 'about' | 'edit'
   const [editName, setEditName] = useState(user.name);
   const [editEmail, setEditEmail] = useState(user.email);
+
+  const referralCode = `${(user.name.split(' ')[0] || 'FRIEND').toUpperCase()}20`;
+
+  const handleCopyCode = () => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(referralCode).catch(() => {});
+    }
+    onCopyReferral?.(`Copied referral code ${referralCode}`);
+  };
 
   const saveProfile = (e) => {
     e.preventDefault();
@@ -138,6 +151,12 @@ export default function ProfileScreen({
           value={user.dietary}
           onClick={() => setModal('dietary')}
         />
+        <ProfileRow
+          icon={<Gift size={18} color="#5C6B43" />}
+          label="Refer a Friend"
+          value="20% Off"
+          onClick={() => setModal('referral')}
+        />
 
         {/* Notifications Toggle */}
         <div
@@ -200,7 +219,7 @@ export default function ProfileScreen({
           label="Log Out"
           hideChevron
           isLast
-          onClick={onLogoutNotice}
+          onClick={onLogout}
         />
       </div>
 
@@ -241,6 +260,66 @@ export default function ProfileScreen({
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Refer a Friend Modal */}
+      {modal === 'referral' && (
+        <div className="sheet-backdrop" onClick={() => setModal(null)}>
+          <div className="sheet-panel" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <h3 className="serif-title" style={{ fontSize: 23, margin: 0 }}>
+                Refer a Friend • 20% Off
+              </h3>
+              <button type="button" onClick={() => setModal(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+                <X size={20} color="#6E665C" />
+              </button>
+            </div>
+            <p style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--text-secondary)', margin: '0 0 14px' }}>
+              Share your referral code with friends or apply a referral on your next event inquiry to receive <strong>20% off</strong> your beverage package.
+            </p>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: '#FFFFFF',
+                border: '1px dashed var(--olive)',
+                borderRadius: 14,
+                padding: '12px 14px',
+                marginBottom: 14,
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>
+                  YOUR REFERRAL CODE
+                </div>
+                <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '0.06em', color: 'var(--olive-dark)' }}>
+                  {referralCode}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn-outline-pill"
+                onClick={handleCopyCode}
+                style={{ padding: '7px 12px', fontSize: 12 }}
+              >
+                <Copy size={13} />
+                <span>Copy</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              className="btn-olive"
+              onClick={() => {
+                setModal(null);
+                onApplyReferralInquiry?.(referralCode);
+              }}
+              style={{ width: '100%', padding: '12px 18px', fontSize: 14 }}
+            >
+              <span>Inquire with 20% Off Referral</span>
+            </button>
           </div>
         </div>
       )}

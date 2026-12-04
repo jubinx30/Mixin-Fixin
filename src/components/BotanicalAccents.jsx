@@ -89,25 +89,17 @@ export function FloralBouquet({ className = '', style = {} }) {
 export function BrandCrest() {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <div
+      <img
+        src="/images/app-bar-logo.webp"
+        alt="Catwinkle Holley logo"
         style={{
-          width: 34,
-          height: 34,
+          width: 36,
+          height: 36,
           borderRadius: '50%',
-          background: 'linear-gradient(135deg, #EFEAE0 0%, #E2E7D8 100%)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          border: '1px solid rgba(92,107,67,0.2)',
+          objectFit: 'contain',
+          flexShrink: 0,
         }}
-      >
-        <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
-          <path d="M6 21C11 16 16 11 22 6" stroke="#5C6B43" strokeWidth="1.4" strokeLinecap="round" />
-          <path d="M10 16C8 12 9 8 13 7C14 11 13 14 10 16Z" fill="#7D8C63" fillOpacity="0.65" />
-          <path d="M15 12C18 14 21 13 23 10C20 8 17 9 15 12Z" fill="#A4B28B" fillOpacity="0.7" />
-          <circle cx="21" cy="7" r="2" fill="#D49B92" />
-        </svg>
-      </div>
+      />
       <div>
         <div
           className="serif-title"

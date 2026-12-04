@@ -80,10 +80,29 @@ export default function InquirySubmittedScreen({ lastInquiry, onBackHome }) {
             color: 'var(--text-secondary)',
           }}
         >
-          <strong style={{ color: 'var(--text-primary)' }}>
-            {lastInquiry.eventType}
-          </strong>{' '}
-          • {lastInquiry.eventDate} • {lastInquiry.guestCount}
+          <div>
+            <strong style={{ color: 'var(--text-primary)' }}>
+              {lastInquiry.eventType}
+            </strong>{' '}
+            • {lastInquiry.eventDate} • {lastInquiry.guestCount}
+          </div>
+          {lastInquiry.referralApplied && (
+            <div
+              style={{
+                marginTop: 6,
+                display: 'inline-block',
+                backgroundColor: 'var(--olive-soft)',
+                color: 'var(--olive-dark)',
+                fontWeight: 600,
+                fontSize: 11.5,
+                padding: '3px 10px',
+                borderRadius: 999,
+              }}
+            >
+              20% Off Referral Discount Applied
+              {lastInquiry.referredBy ? ` • ${lastInquiry.referredBy}` : ''}
+            </div>
+          )}
         </div>
       )}
 

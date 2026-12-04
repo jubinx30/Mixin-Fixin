@@ -232,6 +232,43 @@ export default function MenusScreen({
         )}
       </div>
 
+      {/* Special Request Card & Button */}
+      <div
+        style={{
+          marginTop: 20,
+          backgroundColor: '#FFFFFF',
+          borderRadius: 20,
+          padding: '16px 16px',
+          border: '1px solid var(--border-soft)',
+          boxShadow: 'var(--shadow-soft)',
+          textAlign: 'center',
+        }}
+      >
+        <h3 className="serif-title" style={{ fontSize: 20, margin: '0 0 4px' }}>
+          Have a Custom Flavor in Mind?
+        </h3>
+        <p
+          style={{
+            fontSize: 12.5,
+            color: 'var(--text-secondary)',
+            margin: '0 0 12px',
+            lineHeight: 1.4,
+          }}
+        >
+          Request a bespoke mocktail, color-matched signature drink, or special
+          dietary adaptation for your event.
+        </p>
+        <button
+          type="button"
+          className="btn-olive"
+          onClick={() => onInquireWithDrink('Special Custom Mocktail Request')}
+          style={{ width: '100%', padding: '12px 18px', fontSize: 13.5 }}
+        >
+          <Sparkles size={15} />
+          <span>Special Request</span>
+        </button>
+      </div>
+
       {/* Drink Detail Bottom Sheet */}
       {selectedDrink && (
         <div className="sheet-backdrop" onClick={() => setSelectedDrink(null)}>

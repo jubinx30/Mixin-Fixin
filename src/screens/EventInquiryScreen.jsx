@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ChevronLeft, Calendar, Users, Send } from 'lucide-react';
+import { ChevronLeft, Calendar, Users, Send, Gift, Check } from 'lucide-react';
 import { FloralBouquet } from '../components/BotanicalAccents';
+import { EXPERIENCES } from '../data/appData';
 
 const EVENT_TYPES = ['Wedding', 'Corporate', 'Private Party', 'Other'];
 const GUEST_RANGES = [
@@ -14,12 +15,16 @@ const GUEST_RANGES = [
 export default function EventInquiryScreen({
   initialService = '',
   initialNote = '',
+  initialReferral = false,
+  initialReferralCode = '',
   onBack,
   onSubmit,
 }) {
   const [eventDate, setEventDate] = useState('2025-05-18');
   const [guestCount, setGuestCount] = useState('');
   const [eventType, setEventType] = useState('Wedding');
+  const [referralApplied, setReferralApplied] = useState(initialReferral);
+  const [referredBy, setReferredBy] = useState(initialReferralCode);
   const [details, setDetails] = useState(
     initialService || initialNote
       ? [
@@ -31,12 +36,19 @@ export default function EventInquiryScreen({
       : ''
   );
 
+  const matchedExperience = EXPERIENCES.find((exp) => exp.title === initialService);
+  const discountedPrice = matchedExperience
+    ? Math.round(matchedExperience.price * 0.8)
+    : null;
+
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit({
       eventDate: eventDate || '2025-05-18',
       guestCount: guestCount || '50–100 Guests',
       eventType,
+      referralApplied,
+      referredBy: referralApplied ? referredBy.trim() : '',
       details,
     });
   };
@@ -202,6 +214,99 @@ export default function EventInquiryScreen({
               </button>
             );
           })}
+        </div>
+
+        {/* Referral Discount (20% Off) */}
+        <div style={{ marginBottom: 18 }}>
+          <button
+            type="button"
+            aria-pressed={referralApplied}
+            onClick={() => setReferralApplied((prev) => !prev)}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              padding: '12px 14px',
+              borderRadius: 14,
+              border: referralApplied
+                ? '1.5px solid var(--olive)'
+                : '1px solid var(--border-soft)',
+              backgroundColor: referralApplied ? 'var(--olive-soft)' : '#FFFFFF',
+              cursor: 'pointer',
+              textAlign: 'left',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <div
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                backgroundColor: referralApplied ? 'var(--olive)' : 'var(--bg-linen)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Gift size={16} color={referralApplied ? '#FFFFFF' : '#5C6B43'} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div
+                style={{
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  color: 'var(--text-primary)',
+                }}
+              >
+                20% Off Referral Discount
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                {matchedExperience
+                  ? `From $${matchedExperience.price} → $${discountedPrice} with referral`
+                  : 'Apply 20% off when referred by a friend'}
+              </div>
+            </div>
+            <div
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: '50%',
+                border: referralApplied
+                  ? 'none'
+                  : '1.5px solid rgba(92, 107, 67, 0.35)',
+                backgroundColor: referralApplied ? 'var(--olive)' : 'transparent',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              {referralApplied && <Check size={13} color="#FFFFFF" strokeWidth={2.6} />}
+            </div>
+          </button>
+
+          {referralApplied && (
+            <input
+              type="text"
+              value={referredBy}
+              onChange={(e) => setReferredBy(e.target.value)}
+              placeholder="Referrer's name or referral code (optional)"
+              style={{
+                width: '100%',
+                marginTop: 8,
+                padding: '11px 14px',
+                borderRadius: 14,
+                border: '1px solid var(--border-soft)',
+                backgroundColor: '#FFFFFF',
+                fontFamily: 'var(--font-sans)',
+                fontSize: 13.5,
+                color: 'var(--text-primary)',
+                outline: 'none',
+              }}
+            />
+          )}
         </div>
 
         {/* Additional Details */}

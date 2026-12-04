@@ -10,6 +10,7 @@ import InquirySubmittedScreen from './screens/InquirySubmittedScreen';
 import MyEventsScreen from './screens/MyEventsScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import FavoritesScreen from './screens/FavoritesScreen';
+import AuthScreen from './screens/AuthScreen';
 import {
   SIGNATURE_MOCKTAILS,
   EXPERIENCES,
@@ -19,6 +20,7 @@ import {
 const STORAGE_KEY = 'catwinkle_holley_mobile_v1';
 
 const DEFAULT_STATE = {
+  isAuthenticated: false,
   favorites: SIGNATURE_MOCKTAILS.map((m) => m.id),
   savedExperiences: ['signature-catwinkle'],
   events: INITIAL_EVENTS,
@@ -59,7 +61,12 @@ export default function App() {
   const [appState, setAppState] = useState(loadInitialState);
   const [screen, setScreen] = useState('home'); // 'home' | 'menus' | 'services' | 'experience-detail' | 'inquiry' | 'inquiry-submitted' | 'events' | 'profile' | 'favorites'
   const [selectedExperience, setSelectedExperience] = useState(EXPERIENCES[0]);
-  const [inquiryPrefill, setInquiryPrefill] = useState({ service: '', note: '' });
+  const [inquiryPrefill, setInquiryPrefill] = useState({
+    service: '',
+    note: '',
+    referral: false,
+    referralCode: '',
+  });
   const [lastInquiry, setLastInquiry] = useState(null);
   const [showNotifications, setShowNotifications] = useState(false);
   const [toast, setToast] = useState('');
@@ -75,6 +82,29 @@ export default function App() {
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 2400);
+  };
+
+  const handleAuthSuccess = ({ mode, name, email }) => {
+    setAppState((prev) => ({
+      ...prev,
+      isAuthenticated: true,
+      user: {
+        ...prev.user,
+        name: name || prev.user.name,
+        email: email || prev.user.email,
+      },
+    }));
+    setScreen('home');
+    showToast(mode === 'signup' ? `Welcome, ${name}!` : `Welcome back, ${name}!`);
+  };
+
+  const handleLogout = () => {
+    setAppState((prev) => ({
+      ...prev,
+      isAuthenticated: false,
+    }));
+    setShowNotifications(false);
+    showToast('Signed out');
   };
 
   // Determine which bottom nav tab should appear active
@@ -112,12 +142,22 @@ export default function App() {
     setScreen('experience-detail');
   };
 
-  const handleStartInquiry = ({ service = '', note = '' } = {}) => {
-    setInquiryPrefill({ service, note });
+  const handleStartInquiry = ({
+    service = '',
+    note = '',
+    referral = false,
+    referralCode = '',
+  } = {}) => {
+    setInquiryPrefill({ service, note, referral, referralCode });
     setScreen('inquiry');
   };
 
   const handleInquirySubmit = (form) => {
+    const referralNote = form.referralApplied
+      ? `20% Referral Discount Applied${form.referredBy ? ` (Referred by: ${form.referredBy})` : ''}`
+      : '';
+    const combinedNotes = [form.details, referralNote].filter(Boolean).join('\n');
+
     const newEvent = {
       id: `evt-${Date.now()}`,
       title: `${form.eventType} Celebration`,
@@ -128,7 +168,9 @@ export default function App() {
       guestCount: form.guestCount,
       status: 'upcoming',
       image: '/images/experience-trio.jpg',
-      notes: form.details || 'Custom beverage experience inquiry submitted.',
+      referralApplied: form.referralApplied,
+      referredBy: form.referredBy,
+      notes: combinedNotes || 'Custom beverage experience inquiry submitted.',
     };
 
     setAppState((prev) => ({
@@ -138,7 +180,9 @@ export default function App() {
         {
           id: `notif-${Date.now()}`,
           title: 'Inquiry Received',
-          body: `We received your ${form.eventType} inquiry for ${form.eventDate}.`,
+          body: `We received your ${form.eventType} inquiry for ${form.eventDate}.${
+            form.referralApplied ? ' 20% referral discount applied.' : ''
+          }`,
           unread: true,
         },
         ...prev.notifications,
@@ -161,10 +205,20 @@ export default function App() {
   return (
     <div className="app-viewport-wrapper">
       <div className="mobile-shell">
-        <main className="screen-scroll">
-          {screen === 'home' && (
+        <main
+          className="screen-scroll"
+          style={!appState.isAuthenticated ? { paddingBottom: 0 } : undefined}
+        >
+          {!appState.isAuthenticated ? (
+            <AuthScreen onAuthSuccess={handleAuthSuccess} />
+          ) : (
+            <>
+              {screen === 'home' && (
             <HomeScreen
               experiences={EXPERIENCES}
+              mocktails={SIGNATURE_MOCKTAILS}
+              favorites={appState.favorites}
+              onToggleFavorite={handleToggleFavorite}
               onNavigate={(target) => {
                 if (target === 'inquiry') handleStartInquiry();
                 else setScreen(target);
@@ -212,6 +266,8 @@ export default function App() {
             <EventInquiryScreen
               initialService={inquiryPrefill.service}
               initialNote={inquiryPrefill.note}
+              initialReferral={inquiryPrefill.referral}
+              initialReferralCode={inquiryPrefill.referralCode}
               onBack={() => setScreen('home')}
               onSubmit={handleInquirySubmit}
             />
@@ -241,7 +297,11 @@ export default function App() {
                 }))
               }
               onNavigate={(target) => setScreen(target)}
-              onLogoutNotice={() => showToast('Signed in as ' + appState.user.name)}
+              onApplyReferralInquiry={(code) =>
+                handleStartInquiry({ referral: true, referralCode: code })
+              }
+              onCopyReferral={(msg) => showToast(msg)}
+              onLogout={handleLogout}
             />
           )}
 
@@ -258,12 +318,16 @@ export default function App() {
               onViewMenu={() => setScreen('menus')}
             />
           )}
+            </>
+          )}
         </main>
 
-        <BottomNav
-          activeTab={activeTab}
-          onSelectTab={(tab) => setScreen(tab)}
-        />
+        {appState.isAuthenticated && (
+          <BottomNav
+            activeTab={activeTab}
+            onSelectTab={(tab) => setScreen(tab)}
+          />
+        )}
 
         {/* Notifications Sheet */}
         {showNotifications && (
